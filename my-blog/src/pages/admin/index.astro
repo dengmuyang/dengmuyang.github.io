@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+<BaseLayout title="管理后台">
+  <section class="admin-wrap">
+    <div class="admin-heading"><span class="eyebrow">PRIVATE WORKSPACE</span><h1>博客管理</h1><p>通过 GitHub API 将文章提交到仓库，提交后 GitHub Actions 会自动重新部署。</p></div>
+    <section id="login-panel" class="admin-panel">
+      <h2>管理员验证</h2><label for="passcode">登录码</label><input id="passcode" type="password" autocomplete="off" placeholder="输入管理登录码" />
+      <button id="login-button" class="button primary full">进入管理后台</button><p id="login-error" class="form-message" role="status"></p>
+      <p class="small-note">登录码仅用于隐藏管理入口。真正的仓库写入权限由 GitHub Token 控制。</p>
+    </section>
+    <section id="editor-panel" class="admin-panel" hidden>
+      <div class="admin-toolbar"><h2>文章编辑器</h2><button id="logout-button" class="button secondary">退出</button></div>
+      <label for="repo-name">GitHub 仓库（owner/repo）</label><input id="repo-name" placeholder="YOUR_GITHUB_NAME/YOUR_REPOSITORY" />
+      <label for="github-token">GitHub Fine-grained Token</label><input id="github-token" type="password" autocomplete="off" placeholder="仅本次页面会话使用，不会保存" />
+      <p class="small-note">Token 建议仅授予此仓库 Contents: Read and write、Metadata: Read 权限。不要把 Token 发给任何人。</p>
+      <div class="editor-grid">
+        <div><label for="post-title">文章标题</label><input id="post-title" placeholder="文章标题" /></div>
+        <div><label for="post-date">发布日期</label><input id="post-date" type="date" /></div>
+      </div>
+      <label for="post-description">文章摘要</label><input id="post-description" placeholder="简短描述文章内容" />
+      <label for="post-tags">标签（逗号分隔）</label><input id="post-tags" placeholder="算法, C++, 随笔" />
+      <label for="post-slug">文章路径（英文 slug）</label><input id="post-slug" placeholder="my-first-post" />
+      <label for="markdown">Markdown 正文</label><textarea id="markdown" rows="18" spellcheck="false" placeholder="# 标题\n\n在这里编写 Markdown……"></textarea>
+      <div class="admin-actions"><button id="new-post" class="button secondary">新建文章</button><button id="load-posts" class="button secondary">读取已有文章</button><button id="save-post" class="button primary">提交到 GitHub</button></div>
+      <div id="post-list" class="managed-list"></div><p id="admin-status" class="form-message" role="status"></p>
+    </section>
+  </section>
+  <script>
+    const ACCESS_CODE = 'cjoier'; // 前端口令不是安全边界；仓库写入仍必须经过 GitHub Token 授权。
+    let token = '';
+    let currentSha = '';
+    const $ = (id) => document.getElementById(id);
+    const loginPanel = $('login-panel'); const editorPanel = $('editor-panel');
+    $('login-button').addEventListener('click', () => {
+      if ($('passcode').value === ACCESS_CODE) { loginPanel.hidden = true; editorPanel.hidden = false; $('login-error').textContent = ''; }
+      else $('login-error').textContent = '登录码不正确。';
+    });
+    $('passcode').addEventListener('keydown', e => { if (e.key === 'Enter') $('login-button').click(); });
+    $('logout-button').addEventListener('click', () => { token = ''; $('github-token').value = ''; editorPanel.hidden = true; loginPanel.hidden = false; });
+    $('post-title').addEventListener('input', () => { if (!$('post-slug').dataset.edited) $('post-slug').value = slugify($('post-title').value); });
+    $('post-slug').addEventListener('input', () => $('post-slug').dataset.edited = '1');
+    $('new-post').addEventListener('click', clearEditor);
+    $('load-posts').addEventListener('click', loadPosts);
+    $('save-post').addEventListener('click', savePost);
+    function slugify(s) { return s.toLowerCase().trim().replace(/[^a-z0-9\u4e00-\u9fa5]+/g,'-').replace(/^-|-$/g,'') || 'new-post'; }
+    function clearEditor() { currentSha=''; ['post-title','post-description','post-tags','post-slug','markdown'].forEach(id => $(id).value=''); $('post-date').value=new Date().toISOString().slice(0,10); $('post-slug').dataset.edited=''; status('已清空编辑器，可以创建新文章。'); }
+    function status(message, error=false) { $('admin-status').textContent=message; $('admin-status').className='form-message '+(error?'error':''); }
+    function auth() { token=$('github-token').value.trim(); const repo=$('repo-name').value.trim(); if (!repo.includes('/') || !token) throw new Error('请填写 owner/repo 和 GitHub Token。'); return {repo, headers:{'Accept':'application/vnd.github+json','Authorization':`Bearer ${token}`,'X-GitHub-Api-Version':'2022-11-28'}}; }
+    async function api(path, options={}) { const a=auth(); const r=await fetch(`https://api.github.com/repos/${a.repo}/${path}`,{...options,headers:{...a.headers,...options.headers}}); const data=await r.json(); if(!r.ok) throw new Error(data.message || `GitHub API 错误：${r.status}`); return data; }
+    async function loadPosts() {
+      try { status('正在读取仓库文章……'); const data=await api('contents/src/content/blog'); const files=data.filter(x=>x.type==='file' && /\.md$/.test(x.name));
+        $('post-list').innerHTML=''; files.forEach(file=>{const b=document.createElement('button');b.className='managed-item';b.textContent=file.name;b.addEventListener('click',()=>openPost(file));$('post-list').append(b);}); status(`读取完成：${files.length} 篇文章。`);
+      } catch(e) { status(e.message,true); }
+    }
+    async function openPost(file) { try { const data=await api(`contents/${file.path}`); const raw=decodeURIComponent(escape(atob(data.content.replace(/\n/g,'')))); currentSha=data.sha; $('post-slug').value=file.name.replace(/\.md$/,''); $('post-slug').dataset.edited='1';
+      const match=raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/); if(match){const fm=match[1], body=match[2]; $('post-title').value=(fm.match(/title:\s*["']?(.*?)["']?$/m)||[])[1]||''; $('post-description').value=(fm.match(/description:\s*["']?(.*?)["']?$/m)||[])[1]||''; $('post-date').value=(fm.match(/pubDate:\s*["']?(\d{4}-\d{2}-\d{2})/)||[])[1]||''; $('post-tags').value=((fm.match(/tags:\s*\[(.*?)\]/)||[])[1]||'').replace(/["']/g,''); $('markdown').value=body; } status(`已载入 ${file.name}`);
+      } catch(e){status(e.message,true);} }
+    async function savePost() {
+      try { const a=auth(); const title=$('post-title').value.trim(), slug=slugify($('post-slug').value), date=$('post-date').value, description=$('post-description').value.trim(); if(!title||!date) throw new Error('标题和发布日期不能为空。');
+        const tags=$('post-tags').value.split(',').map(x=>x.trim()).filter(Boolean); const yaml=`---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description)}\npubDate: ${date}\ntags: [${tags.map(x=>JSON.stringify(x)).join(', ')}]\ndraft: false\n---\n\n`;
+        const content=yaml+$('markdown').value; const path=`src/content/blog/${slug}.md`; let sha=currentSha;
+        if(!sha){try{const existing=await api(`contents/${path}`);sha=existing.sha;}catch(e){if(!String(e.message).includes('Not Found'))throw e;}}
+        const body={message:`${sha?'Update':'Add'} blog post: ${title}`,content:btoa(unescape(encodeURIComponent(content))),...(sha?{sha}:{})};
+        await api(`contents/${path}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); currentSha=''; status('提交成功！GitHub Actions 将自动构建并部署。'); await loadPosts();
+      } catch(e){status(e.message,true);}
+    }
+    $('post-date').value=new Date().toISOString().slice(0,10);
+  </script>
+</BaseLayout>

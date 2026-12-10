@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../lib/site';
+---
+<BaseLayout title="关于我">
+  <section class="page-intro"><span class="eyebrow">ABOUT</span><h1>关于我</h1><p>认识博客背后的人。</p></section>
+  <article class="about-card"><img class="about-avatar" src={SITE.avatar} alt="个人头像" /><h2>{SITE.author}</h2><p>{SITE.bio}</p><h3>技术与兴趣</h3><div class="tag-row"><span class="tag">C++</span><span class="tag">算法</span><span class="tag">Web</span><span class="tag">开源</span></div><p><a href={SITE.github} target="_blank" rel="noreferrer">GitHub 主页 ↗</a></p></article>
+</BaseLayout>
