@@ -46,7 +46,7 @@ npm run build
 
 访问网站 `/admin/`：
 
-1. 输入管理码 `cjoier`。
+1. 输入管理码 `xxxx`。
 2. 输入仓库名，格式为 `owner/repository`。
 3. 输入 GitHub Fine-grained Personal Access Token。
 4. Token 仅需对目标仓库授予 **Contents: Read and write** 和 **Metadata: Read-only** 权限。
