@@ -30,7 +30,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     const ACCESS_CODE = 'cjoier'; // 前端口令不是安全边界；仓库写入仍必须经过 GitHub Token 授权。
     let token = '';
     let currentSha = '';
-    const $ = (id) => document.getElementById(id);
+    const $ = (id: string): HTMLElement & { value: string } => {
+  const element = document.getElementById(id);
+  if (!element) {
+    throw new Error(`找不到页面元素：${id}`);
+  }
+  return element as HTMLElement & { value: string };
+};
     const loginPanel = $('login-panel'); const editorPanel = $('editor-panel');
     $('login-button').addEventListener('click', () => {
       if ($('passcode').value === ACCESS_CODE) { loginPanel.hidden = true; editorPanel.hidden = false; $('login-error').textContent = ''; }
