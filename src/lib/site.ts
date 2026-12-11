@@ -5,7 +5,7 @@ export const SITE = {
   author: 'Blog Owner',
   avatar: 'https://cdn.luogu.com.cn/upload/usericon/1382652.png',
   bio: '我是dmy',
-  github: 'https://github.com/YOUR_GITHUB_NAME',
+  github: 'https://github.com/dengmuyang',
   email: 'dengmuyang@outlook.com',
   // Giscus 配置：部署前替换为真实仓库与 Discussions 参数。
   giscus: {
