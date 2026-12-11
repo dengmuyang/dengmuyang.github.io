@@ -3,6 +3,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../lib/site';
 ---
 <BaseLayout title="关于我">
+<!-- 洛谷徽章（带跳转链接） -->
+<a href="https://www.luogu.com.cn/user/1382652" target="_blank" rel="noopener noreferrer">
+  <img src="https://img.shields.io/badge/luogu-__dmy__-yellow?logo=luogu&link=https://www.luogu.com.cn/user/1382652" alt="luogu" />
+</a>
+
+<!-- GitHub 主页徽章 -->
+<img src="https://img.shields.io/badge/github-dengmuyang-green?logo=github" alt="github" />
+
+<!-- GitHub 仓库 Star 徽章 -->
+<img src="https://img.shields.io/github/stars/dengmuyang/template" alt="GitHub stars" />
   <section class="page-intro"><span class="eyebrow">ABOUT</span><h1>关于我</h1><p>认识博客背后的人。</p></section>
   <article class="about-card"><img class="about-avatar" src={SITE.avatar} alt="个人头像" /><h2>{SITE.author}</h2><p>{SITE.bio}</p><h3>技术与兴趣</h3><div class="tag-row"><span class="tag">C++</span><span class="tag">算法</span><span class="tag">Web</span><span class="tag">开源</span></div><p><a href={SITE.github} target="_blank" rel="noreferrer">GitHub 主页 ↗</a></p></article>
 </BaseLayout>
