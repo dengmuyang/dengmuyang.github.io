@@ -6,27 +6,34 @@ tags: [公告, 随笔]
 draft: false
 pinned: true
 ---
-
-# 欢迎
-
-这里是你的个人博客。你可以记录算法学习、编程实践、项目复盘，以及任何值得保存的想法。
-
-## 支持 Markdown
-
-- **粗体**、*斜体*、链接与引用
-- 有序列表和无序列表
-- 表格、图片和代码块
-
-```cpp
-#include <bits/stdc++.h>
-using namespace std;
-
-int main() {
-    cout << "Hello, blog!\\n";
-    return 0;
-}
 ```
+**不知道是干什么的**，标题为名言谐音。  
+激励自我或者笑一笑
+:::epigraph[fffighting]
+谁在那里飙国粹---啊!
+:::  
+:::epigraph[ffighting]
+这个xmz就是没有好心眼
+:::
+:::epigraph[reio]
+样例过了就是过了。
+:::
 
-## 开始写作
+:::epigraph[北大学长]
+谁不听课拉出去斩了。
+:::
+```
+> [!NOTE]
+> Useful information that users should know, even when skimming content.
 
-访问 `/admin/`，输入管理码进入管理界面，填写 GitHub 仓库和具有仓库内容写入权限的 Fine-grained Token，即可创建或更新文章。
+> [!TIP]
+> Helpful advice for doing things better or more easily.
+
+> [!IMPORTANT]
+> Key information users need to know to achieve their goal.
+
+> [!WARNING]
+> Urgent info that needs immediate user attention to avoid problems.
+
+> [!CAUTION]
+> Advises about risks or negative outcomes of certain actions.
