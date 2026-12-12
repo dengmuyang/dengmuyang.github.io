@@ -12,13 +12,22 @@ const { title, description, pubDate, tags } = post.data;
 const date = pubDate.toLocaleDateString('zh-CN', { year:'numeric', month:'long', day:'numeric' });
 ---
 <BaseLayout title={title} description={description}>
-  <article class="article-page">
-    <a class="back-link" href={`${import.meta.env.BASE_URL}#articles`}>← 返回文章列表</a>
-    <header class="article-header"><div class="tag-row">{tags.map(tag => <span class="tag">#{tag}</span>)}</div><h1>{title}</h1><p>{description}</p><div class="post-meta"><time datetime={pubDate.toISOString()}>{date}</time><span>·</span><span>{SITE.author}</span></div></header>
-    <div class="article-content"><Content /></div>
-    <section class="article-reactions"><h2>喜欢这篇文章？</h2><p>可以在下方 GitHub 讨论区留下反馈或使用表情回应。</p>
+  <div class="narrow">
+    <a class="back-link card" href={`${import.meta.env.BASE_URL}#articles`}>返回文章列表</a>
+    <article class="article card">
+      <header class="article-header">
+        <div class="tag-row">{tags.map(tag => <span class="tag">#{tag}</span>)}</div>
+        <h1>{title}</h1>
+        <p>{description}</p>
+        <div class="post-meta"><time datetime={pubDate.toISOString()}>{date}</time><span>{SITE.author}</span></div>
+      </header>
+      <div class="article-content"><Content /></div>
+    </article>
+    <section class="article-reactions card">
+      <h2>喜欢这篇文章？</h2>
+      <p>可以在下方 GitHub 讨论区留下反馈或使用表情回应。</p>
       <div class="giscus"></div>
       <script is:inline src="https://giscus.app/client.js" data-repo={SITE.giscus.repo} data-repo-id={SITE.giscus.repoId} data-category={SITE.giscus.category} data-category-id={SITE.giscus.categoryId} data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async></script>
     </section>
-  </article>
+  </div>
 </BaseLayout>

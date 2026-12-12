@@ -1,8 +1,12 @@
 ---
 import '../styles/global.css';
+import ThemeControls from '../components/ThemeControls.astro';
 import { SITE } from '../lib/site';
 const { title = SITE.title, description = SITE.description } = Astro.props;
 const pageTitle = title === SITE.title ? title : `${title} | ${SITE.title}`;
+const base = import.meta.env.BASE_URL;
+const isAbout = Astro.url.pathname.replace(/\/$/, '').endsWith('/about');
+const isHome = Astro.url.pathname.replace(/\/$/, '') === base.replace(/\/$/, '');
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -10,35 +14,50 @@ const pageTitle = title === SITE.title ? title : `${title} | ${SITE.title}`;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f8fafc" />
-    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
     <title>{pageTitle}</title>
+    <!-- 首屏渲染前应用主题，避免深色模式下闪白 -->
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        let theme, hue;
+        try {
+          theme = localStorage.getItem('blog-theme');
+          hue = localStorage.getItem('blog-hue');
+        } catch {}
+        root.dataset.theme = theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        if (hue) root.style.setProperty('--hue', hue);
+      })();
+    </script>
   </head>
   <body>
+    <div class="backdrop" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="site-shell">
-      <header class="topbar">
-        <a class="brand" href={import.meta.env.BASE_URL}>{SITE.title}<span>.</span></a>
-        <nav aria-label="主导航">
-          <a href={import.meta.env.BASE_URL}>首页</a>
-          <a href={`${import.meta.env.BASE_URL}#articles`}>文章</a>
-          <a href={`${import.meta.env.BASE_URL}about`}>关于</a>
-          <button id="theme-toggle" class="icon-button" aria-label="切换主题" title="切换主题">◐</button>
-        </nav>
+      <header class="header">
+        <div class="topbar card">
+          <a class="brand" href={base}>{SITE.title}</a>
+          <nav class="nav" aria-label="主导航">
+            <a href={base} aria-current={isHome ? 'page' : undefined}>首页</a>
+            <a href={`${base}#articles`}>文章</a>
+            <a href={`${base}about`} aria-current={isAbout ? 'page' : undefined}>关于</a>
+            <ThemeControls />
+          </nav>
+        </div>
+        <div id="theme-panel" class="theme-panel card" hidden>
+          <p>主题色</p>
+          <div class="swatches">
+            {[['青', 180], ['蓝', 250], ['紫', 300], ['粉', 355], ['橙', 55], ['绿', 145]].map(([name, hue]) => (
+              <button type="button" class="swatch" data-hue={hue} style={`--swatch:${hue}`} aria-label={`${name}色`} aria-pressed="false"></button>
+            ))}
+          </div>
+          <input id="hue-slider" class="hue-slider" type="range" min="0" max="360" value="180" aria-label="自定义色相" />
+        </div>
       </header>
       <main><slot /></main>
-      <footer class="footer">
+      <footer class="footer card">
         <span>© {new Date().getFullYear()} {SITE.author}</span>
         <span>Built with Astro · Inspired by Fuwari</span>
       </footer>
     </div>
-    <script>
-      const root = document.documentElement;
-      const saved = localStorage.getItem('blog-theme');
-      if (saved) root.dataset.theme = saved;
-      document.getElementById('theme-toggle')?.addEventListener('click', () => {
-        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        root.dataset.theme = next; localStorage.setItem('blog-theme', next);
-      });
-    </script>
   </body>
 </html>

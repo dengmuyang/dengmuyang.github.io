@@ -3,28 +3,65 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
 import { getCollection } from 'astro:content';
 import { SITE } from '../lib/site';
-const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a,b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-const pinned = posts.filter(p => p.data.pinned);
+// 置顶文章排最前，其余按发布时间倒序
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => Number(b.data.pinned) - Number(a.data.pinned) || b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
 ---
 <BaseLayout>
-  <section class="hero">
-    <div class="hero-copy">
-      <div class="eyebrow"><span class="status-dot"></span> PERSONAL SPACE</div>
+  <div class="home">
+    <section class="banner">
       <h1>{SITE.subtitle}</h1>
       <p>{SITE.description}</p>
-      <div class="hero-actions"><a class="button primary" href="#articles">浏览文章 <span>↗</span></a><a class="button secondary" href="about">关于我</a></div>
-    </div>
-    <div class="profile-card">
-      <img src={SITE.avatar} alt="个人头像" />
-      <h2>{SITE.author}</h2>
-      <p>{SITE.bio}</p>
-      <a href={SITE.github} target="_blank" rel="noreferrer">GitHub ↗</a>
-    </div>
-    <div class="hero-decoration" aria-hidden="true">✳</div>
-  </section>
-  {pinned.length > 0 && <section class="section"><div class="section-heading"><div><span class="eyebrow">FEATURED</span><h2>置顶文章</h2></div></div><div class="post-list">{pinned.map(post => <PostCard post={post} />)}</div></section>}
-  <section class="section" id="articles">
-    <div class="section-heading"><div><span class="eyebrow">THE JOURNAL</span><h2>最近文章</h2></div><span class="muted">共 {posts.length} 篇</span></div>
-    {posts.length ? <div class="post-list">{posts.map(post => <PostCard post={post} />)}</div> : <div class="empty-state">还没有文章。登录管理后台后发布第一篇文章吧。</div>}
-  </section>
+    </section>
+
+    <aside class="sidebar">
+      <div class="profile card">
+        <img class="avatar" src={SITE.avatar} alt="个人头像" />
+        <h2>{SITE.author}</h2>
+        <p>{SITE.bio}</p>
+        <div class="profile-links">
+          <a href={SITE.github} target="_blank" rel="noreferrer">GitHub</a>
+          <a href={`mailto:${SITE.email}`}>邮箱</a>
+        </div>
+      </div>
+      {tags.length > 0 && (
+        <div class="widget card">
+          <h2>按标签筛选</h2>
+          <div class="tag-row">
+            {tags.map((tag) => <button type="button" class="tag" data-filter={tag} aria-pressed="false">#{tag}</button>)}
+          </div>
+        </div>
+      )}
+    </aside>
+
+    <section class="posts" id="articles">
+      <div class="section-heading">
+        <h2>文章</h2>
+        <span class="muted" id="post-count" aria-live="polite">共 {posts.length} 篇</span>
+      </div>
+      {posts.length
+        ? posts.map((post) => <PostCard post={post} />)
+        : <div class="empty-state card">还没有文章。在 src/content/blog 里添加一个 Markdown 文件即可发布。</div>}
+    </section>
+  </div>
 </BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('.post-card');
+  const count = document.getElementById('post-count')!;
+  let active = '';
+  buttons.forEach((button) => button.addEventListener('click', () => {
+    active = active === button.dataset.filter ? '' : button.dataset.filter!;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === active)));
+    let shown = 0;
+    cards.forEach((card) => {
+      const match = !active || (JSON.parse(card.dataset.tags!) as string[]).includes(active);
+      card.hidden = !match;
+      if (match) shown++;
+    });
+    count.textContent = `共 ${shown} 篇`;
+  }));
+</script>
