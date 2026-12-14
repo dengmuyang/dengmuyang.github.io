@@ -149,6 +149,7 @@ button.tag[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .article-content img{display:inline-block;max-width:100%;border-radius:12px}
 .article-content table{border-collapse:collapse;display:block;width:max-content;max-width:100%;overflow:auto;margin:1em 0}
 .article-content th,.article-content td{border:1px solid var(--line);padding:8px 12px}
+.article-content td code,.article-content th code{white-space:nowrap}
 .article-reactions{margin-top:18px;padding:28px 44px;background:var(--glass-strong)}
 .article-reactions h2{margin:0 0 4px;font-size:19px;font-weight:700}
 .article-reactions p{margin:0 0 20px;font-size:13px;color:var(--muted)}
@@ -190,6 +191,17 @@ button.tag[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .article-content .markdown-alert-caution{--alert:#cf222e}
 :root[data-theme="dark"] .markdown-alert-title{color:color-mix(in srgb,var(--alert) 55%,white)}
 
+/* ========== 帮助页 tabs ========== */
+.help-intro{padding:30px 4px 6px}
+.help-intro h1{margin:0 0 10px;font-size:28px;font-weight:800}
+.help-intro p{margin:0;color:var(--muted);line-height:1.9}
+.help-tabs{display:flex;gap:4px;padding:6px;margin:18px 0}
+.help-tab{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:700;padding:11px;border-radius:12px;cursor:pointer}
+.help-tab[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+.help-panel{margin-bottom:40px}
+.help-panel h2:first-child{margin-top:0}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:.9em;font-family:ui-monospace,monospace}
+
 /* ========== 页脚 ========== */
 .footer{display:flex;justify-content:space-between;gap:12px;margin-bottom:20px;padding:18px 22px;color:var(--muted);font-size:12px}
 
@@ -222,8 +234,11 @@ button.tag[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
   .header{top:8px}
   .topbar{padding:0 8px 0 14px;gap:6px}
   .brand{font-size:16px}
-  .nav{gap:0}
-  .nav a{padding:0 8px;font-size:13px}
+  .nav{gap:0;overflow-x:auto;scrollbar-width:none;mask-image:linear-gradient(to right,#000 calc(100% - 14px),transparent)}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{padding:0 8px;font-size:13px;flex:none}
+  .help-tabs{padding:4px}
+  .help-tab{padding:9px 6px;font-size:13px}
   .icon-button{width:34px}
   .home{grid-template-columns:minmax(0,1fr);grid-template-areas:"banner" "posts" "side";grid-template-rows:auto;padding:18px 0 36px}
   .banner{padding:30px 24px}

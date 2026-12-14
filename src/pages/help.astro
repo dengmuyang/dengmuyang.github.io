@@ -1,0 +1,172 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="帮助" description="访客使用指南与作者写作、发布完整教程">
+  <div class="narrow help-page">
+    <header class="help-intro">
+      <h1>帮助中心</h1>
+      <p>这里分成两部分：<strong>游客</strong>看怎么逛、怎么评论；<strong>作者</strong>看怎么写文章、怎么发布上线。用上面的切换按钮选一个身份。</p>
+    </header>
+
+    <div class="help-tabs card" role="tablist" aria-label="帮助分类">
+      <button type="button" class="help-tab" id="tab-visitor" role="tab" aria-controls="panel-visitor">游客指南</button>
+      <button type="button" class="help-tab" id="tab-author" role="tab" aria-controls="panel-author">作者指南</button>
+    </div>
+
+    <section class="article article-content help-panel" id="panel-visitor" role="tabpanel" aria-labelledby="tab-visitor" tabindex="0">
+      <h2>浏览文章</h2>
+      <p>首页顶部是博客简介，左侧是博主的个人资料卡，右边是文章列表。被<strong>置顶</strong>的文章会排在最前面，并带一个“置顶”标签。</p>
+      <p>想按主题找文章时，点左侧“按标签筛选”里的某个标签，列表会只留下带这个标签的文章，右上角的数字也会跟着变；再点一次同一个标签即可取消筛选，一次只能选一个标签。</p>
+
+      <h2>切换外观</h2>
+      <p>导航栏右侧有两个按钮：</p>
+      <ul>
+        <li><strong>调色板图标</strong>：打开后可以点六个预设颜色，或者拖动下方的色相滑块自定义，全站的主题色（按钮、链接、标签的颜色）会立刻跟着变。</li>
+        <li><strong>月亮/太阳图标</strong>：在浅色和深色模式之间切换。</li>
+      </ul>
+      <div class="markdown-alert markdown-alert-tip">
+        <p class="markdown-alert-title">提示</p>
+        <p>这两个选择只保存在你自己这台设备的浏览器里，换一台电脑或清除浏览器数据后会恢复默认，不会影响其他人看到的颜色。</p>
+      </div>
+
+      <h2>阅读一篇文章</h2>
+      <p>点文章标题进入正文页。标题下面是标签、发布日期和预估阅读时间（按正文字数估算，仅供参考）。读完想回列表，点页面左上角的“返回文章列表”即可。</p>
+
+      <h2>评论与表情回应</h2>
+      <p>每篇文章最下面是评论区，由 GitHub Discussions 提供支持（技术上叫 Giscus）。使用方法：</p>
+      <ol>
+        <li>如果还没登录，评论框里会有一个“使用 GitHub 登录”的链接，点它用你的 GitHub 账号授权。</li>
+        <li>登录后可以直接写评论（支持 Markdown），也可以给别人的评论做表情回应（👍❤️🎉 等）。</li>
+      </ol>
+      <div class="markdown-alert markdown-alert-note">
+        <p class="markdown-alert-title">说明</p>
+        <p>评论会实际发布在这个博客对应的 GitHub 仓库的 Discussions 里，是公开内容，任何人都能看到评论者的 GitHub 账号。点赞属于 GitHub 自带的表情回应，不是站内匿名计数。</p>
+      </div>
+
+      <h2>常见问题</h2>
+      <p><strong>切换深色模式时页面闪了一下白屏？</strong>正常情况下不会，如果遇到了大概率是浏览器缓存了旧版本页面，刷新一次（<kbd>Ctrl</kbd>+<kbd>F5</kbd> 或 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>）就好。</p>
+      <p><strong>手机上怎么用？</strong>页面会自动变成单栏：横幅在最上面，然后是文章列表，个人资料和标签筛选挪到了最下面。</p>
+    </section>
+
+    <section class="article article-content help-panel" id="panel-author" role="tabpanel" aria-labelledby="tab-author" tabindex="0" hidden>
+      <h2>这个博客没有网页版管理后台</h2>
+      <p>发布文章就是往代码仓库里加一个 Markdown 文件、提交、推送到 <code>main</code> 分支，GitHub Actions 会自动构建并部署，几分钟后网站就更新了。下面是完整流程。</p>
+
+      <h2>准备本地环境</h2>
+      <p>需要装好 <a href="https://nodejs.org/" target="_blank" rel="noreferrer">Node.js</a>（建议 20 及以上），然后在项目目录下执行：</p>
+      <pre><code>npm install     # 第一次使用前安装依赖
+npm run dev     # 启动本地预览，终端会打印访问地址
+npm run build   # 构建前先检查类型错误，和线上构建流程一致
+npm run preview # 预览刚才构建出的产物</code></pre>
+
+      <h2>发布一篇新文章</h2>
+      <ol>
+        <li>在 <code>src/content/blog/</code> 目录下新建一个 <code>.md</code> 文件，比如 <code>my-first-post.md</code>。<strong>文件名会直接变成文章网址</strong>（<code>/blog/my-first-post/</code>），建议用英文、数字或拼音加短横线，不要用中文、空格或 <code>/</code>。</li>
+        <li>在文件最前面写 frontmatter（用 <code>---</code> 包住的一段配置），再往后写 Markdown 正文。</li>
+        <li>保存后用 <code>npm run dev</code> 在本地看看效果。</li>
+        <li>确认没问题后提交并推送：</li>
+      </ol>
+      <pre><code>git add src/content/blog/my-first-post.md
+git commit -m "发布：我的第一篇文章"
+git push origin main</code></pre>
+      <p>推送后打开仓库的 <strong>Actions</strong> 标签页，能看到一次新的构建；绿色对勾代表成功，几分钟后网站就会更新。如果是红叉，点进去看日志，通常是 Markdown 里 frontmatter 格式写错了。</p>
+
+      <h3>frontmatter 字段</h3>
+      <table>
+        <thead><tr><th>字段</th><th>是否必填</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>title</code></td><td>必填</td><td>文章标题</td></tr>
+          <tr><td><code>description</code></td><td>必填</td><td>摘要，显示在列表卡片和文章页标题下方</td></tr>
+          <tr><td><code>pubDate</code></td><td>必填</td><td>发布日期，格式 <code>2026-12-14</code>，决定文章排序</td></tr>
+          <tr><td><code>updatedDate</code></td><td>选填</td><td>更新日期，目前只记录，页面上还没有显示</td></tr>
+          <tr><td><code>tags</code></td><td>选填</td><td>标签数组，如 <code>[算法, C++]</code>，用于首页侧栏筛选</td></tr>
+          <tr><td><code>pinned</code></td><td>选填</td><td><code>true</code> 时置顶显示在列表最前面</td></tr>
+          <tr><td><code>cover</code></td><td>选填</td><td>封面图路径或链接，目前只有列表卡片会显示</td></tr>
+          <tr><td><code>draft</code></td><td>选填</td><td><code>true</code> 时本地 <code>npm run dev</code> 能看到，但不会出现在线上网站，默认 <code>false</code></td></tr>
+        </tbody>
+      </table>
+      <p>一个完整的例子：</p>
+      <pre><code>---
+title: 我的第一篇文章
+description: 随便写点什么。
+pubDate: 2026-12-14
+tags: [随笔]
+pinned: false
+draft: false
+---
+
+正文从这里开始，支持下面讲的所有 Markdown 语法。</code></pre>
+
+      <h2>Markdown 语法速查</h2>
+      <p>除了标题、加粗、列表这些基础语法，这个博客还额外支持下面几类写法，每一种都能在<a href={`${import.meta.env.BASE_URL}blog/markdown-guide/`}>这篇实际渲染的示例文章</a>里看到效果：</p>
+      <table>
+        <thead><tr><th>效果</th><th>写法</th></tr></thead>
+        <tbody>
+          <tr><td>代码块行号 / 高亮指定行</td><td><code>```cpp line-numbers lines=6-9</code></td></tr>
+          <tr><td>表格合并单元格</td><td>单元格里单独写 <code>^</code>（向上合并）或 <code>&lt;</code>（向左合并）</td></tr>
+          <tr><td>居中 / 居右</td><td><code>:::align{center}</code> … <code>:::</code>，或把 <code>center</code> 换成 <code>right</code></td></tr>
+          <tr><td>引言</td><td><code>:::epigraph[署名]</code> … <code>:::</code></td></tr>
+          <tr><td>折叠框</td><td><code>::::info[标题]</code> … <code>::::</code>，<code>info</code> 可换成 <code>success</code> / <code>warning</code> / <code>error</code>，标题后加 <code>{'{open}'}</code> 可默认展开</td></tr>
+          <tr><td>GitHub 提示框</td><td><code>&gt; [!TIP]</code>（还有 <code>NOTE</code> / <code>IMPORTANT</code> / <code>WARNING</code> / <code>CAUTION</code>）</td></tr>
+          <tr><td>行内 / 独立数学公式</td><td><code>$a^2+b^2=c^2$</code> 或单独一行 <code>$$ … $$</code></td></tr>
+          <tr><td>Mermaid 图表</td><td><code>```mermaid</code> 代码块，里面写流程图语法</td></tr>
+          <tr><td>B 站视频</td><td><code>![](bilibili:BV号)</code>，也可以直接贴视频页网址</td></tr>
+        </tbody>
+      </table>
+      <p>图片放在 <code>public/</code> 目录下，正文里用 <code>/文件名.png</code> 引用；也可以直接贴图床或别处的图片链接。</p>
+
+      <h2>个人信息与评论区配置</h2>
+      <p>编辑 <code>src/lib/site.ts</code>：</p>
+      <table>
+        <thead><tr><th>字段</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td><code>title</code> / <code>subtitle</code> / <code>description</code></td><td>站点名称、首页大标题、首页简介</td></tr>
+          <tr><td><code>author</code> / <code>bio</code> / <code>avatar</code></td><td>个人资料卡上的昵称、简介、头像（可以填图片链接，或换成本地的 <code>public/avatar.svg</code>）</td></tr>
+          <tr><td><code>github</code> / <code>email</code></td><td>个人资料卡上的两个链接</td></tr>
+          <tr><td><code>giscus</code></td><td>评论区配置，需要先在仓库 Settings → General 里打开 Discussions，再去 <a href="https://giscus.app/zh-CN" target="_blank" rel="noreferrer">giscus.app</a> 生成 <code>repo</code>、<code>repoId</code>、<code>category</code>、<code>categoryId</code> 并填进去</td></tr>
+        </tbody>
+      </table>
+
+      <h2>全站默认主题色</h2>
+      <p><code>src/styles/global.css</code> 文件最前面有一行 <code>--hue:180</code>，这是第一次访问、还没自己选过颜色的访客看到的默认主题色（0–360 的色相值）。改这一个数字就行，访客自己选过的颜色保存在他们各自的浏览器里，不会被这个默认值覆盖。</p>
+
+      <h2>改文章 / 删文章 / 撤回发布</h2>
+      <ul>
+        <li><strong>改内容</strong>：直接编辑对应的 <code>.md</code> 文件，提交推送即可，网址不变。</li>
+        <li><strong>删文章</strong>：删掉对应的 <code>.md</code> 文件，提交推送。</li>
+        <li><strong>先写一半，不想公开</strong>：在 frontmatter 里加一行 <code>draft: true</code>，本地能看，线上不会生成这篇。</li>
+        <li><strong>发错了想撤回</strong>：找到那次提交，用 <code>git revert &lt;提交哈希&gt;</code> 生成一个撤销提交再推送；或者直接编辑/删除文件，提交一次新的改动。</li>
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.help-tab')];
+  const panelOf = (tab: HTMLButtonElement) => document.getElementById(tab.getAttribute('aria-controls')!)!;
+  const key = (tab: HTMLButtonElement) => tab.id.replace('tab-', '');
+
+  const select = (tab: HTMLButtonElement, focus = false) => {
+    tabs.forEach((t) => {
+      const active = t === tab;
+      t.setAttribute('aria-selected', String(active));
+      t.tabIndex = active ? 0 : -1;
+      panelOf(t).hidden = !active;
+    });
+    if (focus) tab.focus();
+    history.replaceState(null, '', `#${key(tab)}`);
+  };
+
+  const fromHash = () => tabs.find((t) => key(t) === location.hash.slice(1));
+  select(fromHash() || tabs[0]);
+  window.addEventListener('hashchange', () => select(fromHash() || tabs[0]));
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      select(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
+    });
+  });
+</script>
