@@ -2,6 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
 import { SITE } from '../../lib/site';
+import Mermaid from '../../components/Mermaid.astro';
+import 'katex/dist/katex.min.css';
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
   return posts.map(post => ({ params: { slug: post.id }, props: { post } }));
@@ -30,4 +32,5 @@ const date = pubDate.toLocaleDateString('zh-CN', { year:'numeric', month:'long',
       <script is:inline src="https://giscus.app/client.js" data-repo={SITE.giscus.repo} data-repo-id={SITE.giscus.repoId} data-category={SITE.giscus.category} data-category-id={SITE.giscus.categoryId} data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async></script>
     </section>
   </div>
+  <Mermaid />
 </BaseLayout>

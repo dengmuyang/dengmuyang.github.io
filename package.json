@@ -2,7 +2,26 @@
   "name": "my-fuwari-blog",
   "type": "module",
   "version": "1.0.0",
-  "scripts": {"dev":"astro dev","build":"astro check && astro build","preview":"astro preview","check":"astro check"},
-  "dependencies": {"@astrojs/check":"^0.9.4","@astrojs/tailwind":"^5.1.4","astro":"^5.7.0","marked":"^15.0.7","typescript":"^5.7.3","remark-github-blockquote-alert": "^1.0.1"},
-  "devDependencies": {"tailwindcss":"^3.4.17"}
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@astrojs/tailwind": "^5.1.4",
+    "astro": "^5.7.0",
+    "marked": "^15.0.7",
+    "typescript": "^5.7.3",
+    "remark-github-blockquote-alert": "^1.0.1",
+    "katex": "^0.16.11",
+    "mermaid": "^11.4.0",
+    "rehype-katex": "^7.0.1",
+    "remark-directive": "^3.0.0",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
 }

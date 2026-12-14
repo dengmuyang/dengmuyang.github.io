@@ -1,0 +1,29 @@
+<script>
+  const blocks = [...document.querySelectorAll<HTMLElement>('.article-content pre > code.language-mermaid')];
+  const render = async () => {
+    const diagrams = blocks.map((code) => {
+      const box = document.createElement('div');
+      box.className = 'mermaid-diagram';
+      const source = code.textContent ?? '';
+      box.textContent = source;
+      code.parentElement!.replaceWith(box);
+      return { box, source };
+    });
+    const { default: mermaid } = await import('mermaid');
+    let run = 0;
+    const draw = async () => {
+      mermaid.initialize({ startOnLoad: false, theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default' });
+      run++;
+      for (const [i, { box, source }] of diagrams.entries()) {
+        try {
+          box.innerHTML = (await mermaid.render(`mermaid-${run}-${i}`, source)).svg;
+        } catch {
+          box.textContent = source; // 语法错误时显示源码
+        }
+      }
+    };
+    await draw();
+    new MutationObserver(draw).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  };
+  if (blocks.length) void render();
+</script>
