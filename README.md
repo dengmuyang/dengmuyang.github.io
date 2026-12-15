@@ -1,95 +1,80 @@
-# My Fuwari-style Blog
+<div align="center">
+    <h1>My Fuwari-style Blog</h1>
+    <p>基于 Astro 的静态个人博客，Fuwari 风格排版，支持毛玻璃主题色、Markdown 扩展语法与 Giscus 评论。</p>
+    <p>
+        <img src="https://img.shields.io/badge/astro-5-ff5d01?logo=astro&logoColor=white" alt="Astro 5"/>
+        <img src="https://img.shields.io/github/last-commit/dengmuyang/dengmuyang.github.io" alt="最后提交"/>
+        <img src="https://img.shields.io/github/actions/workflow/status/dengmuyang/dengmuyang.github.io/deploy.yml" alt="构建状态"/>
+    </p>
+    <p><a href="https://dengmuyang.github.io/">在线预览</a> · <a href="https://dengmuyang.github.io/help">使用文档</a></p>
+</div>
 
-基于 Astro 的静态个人博客，采用 Fuwari 风格的清爽排版，支持 Markdown 文章、暗色模式、个人简介、Giscus 评论/表情回应，以及通过 GitHub API 发布文章的管理页。
+## 项目描述
 
-## 1. 本地运行
+这是一个用 [Astro](https://astro.build/) 构建的个人博客模板，排版参考 [Fuwari](https://github.com/saicaca/fuwari)，页面采用毛玻璃卡片与可自定义主题色。文章用 Markdown 撰写，额外支持[洛谷扩展语法](https://help.luogu.com.cn/rules/academic/handbook/markdown)（折叠框、表格合并、B 站视频等）和 VS Code 预览支持的数学公式、Mermaid 图表。评论区由 Giscus（GitHub Discussions）提供支持。
+
+## 功能特性
+
+- **毛玻璃 + 可自定义主题色：** 访客可在六个预设色或任意色相之间切换，选择保存在本地浏览器。
+- **深色模式：** 跟随系统或手动切换，首屏渲染前应用，不会闪白。
+- **标签筛选与置顶：** 首页按标签筛选文章，重要文章可以置顶。
+- **丰富的 Markdown 语法：** GitHub 提示框、数学公式（KaTeX）、Mermaid 图表、洛谷风格折叠框/表格合并/B 站视频等，完整列表见 [`/help`](https://dengmuyang.github.io/help)。
+- **评论与表情回应：** 基于 Giscus，使用 GitHub 账号登录。
+- **网站推荐页：** [`/links`](https://dengmuyang.github.io/links) 收录平时常逛的网站，分类维护，方便持续更新。
+- **响应式设计：** 移动端自动变为单栏布局。
+
+## 快速开始
 
 ```bash
 npm install
-npm run dev
+npm run dev     # 启动本地预览
+npm run build   # 类型检查 + 构建，和线上流程一致
 ```
 
-访问终端显示的本地地址。构建检查：
+## 部署到 GitHub Pages
 
-```bash
-npm run build
-```
+1. 新建一个 GitHub 仓库（例如 `用户名.github.io`），把项目文件推送到 `main` 分支。
+2. 仓库 Settings → Pages → Build and deployment，Source 选 **GitHub Actions**。
+3. 推送后 Actions 会自动构建并发布；仓库名是 `用户名.github.io` 时网址为根路径，普通仓库名则带 `/仓库名/` 前缀，工作流会自动处理 base path。
 
-## 2. 部署到 GitHub Pages
+## 个性化配置
 
-1. 在 GitHub 新建一个仓库，例如 `my-blog`。
-2. 将本项目全部文件推送到仓库 `main` 分支。
-3. 打开仓库 Settings → Pages → Build and deployment，将 Source 设为 **GitHub Actions**。
-4. 推送代码后，Actions 会自动构建并发布。
-5. 如果仓库名是 `用户名.github.io`，网址为 `https://用户名.github.io/`；普通仓库网址为 `https://用户名.github.io/仓库名/`，工作流会自动设置 base path。
+编辑 [`src/lib/site.ts`](src/lib/site.ts)：`title` / `subtitle` / `description` 站点文案，`author` / `bio` / `avatar` / `github` / `email` 个人资料，`giscus` 评论区配置。默认主题色在 [`src/styles/global.css`](src/styles/global.css) 顶部的 `--hue` 变量。详细说明见站内 [`/help`](https://dengmuyang.github.io/help) 的作者指南。
 
-## 3. 个性化配置
+## 配置评论区
 
-编辑 `src/lib/site.ts`：
+1. 仓库设为 Public，Settings → General 中启用 Discussions。
+2. 用 [giscus.app](https://giscus.app/zh-CN) 生成配置，把 `repo`、`repoId`、`category`、`categoryId` 填进 `site.ts` 的 `giscus` 字段。
 
-- `title`：博客名称
-- `author`：博主昵称
-- `bio`：个人简介
-- `avatar`：头像路径（可替换 `public/avatar.svg`）
-- `github`：GitHub 主页
-- `giscus`：Giscus 配置
+## 发布文章
 
-## 4. 配置评论和表情回应
-
-1. 将 GitHub 仓库设为 Public。
-2. 在仓库 Settings → General 中启用 Discussions。
-3. 安装并配置 Giscus：<https://giscus.app/zh-CN>。
-4. 将生成的 `repo`、`repoId`、`category`、`categoryId` 填入 `src/lib/site.ts`。
-5. 确认 Discussion 分类允许访客参与。Giscus 的 reactions-enabled 已开启；点赞/表情回应依赖 GitHub 账号和 Discussions。
-
-## 5. 管理后台与文章发布
-
-访问网站 `/admin/`：
-
-1. 输入管理码 `xxxx`。
-2. 输入仓库名，格式为 `owner/repository`。
-3. 输入 GitHub Fine-grained Personal Access Token。
-4. Token 仅需对目标仓库授予 **Contents: Read and write** 和 **Metadata: Read-only** 权限。
-5. 创建或读取 Markdown 文章，点击“提交到 GitHub”。GitHub Actions 会在提交后自动重新构建网站。
-
-文章保存到 `src/content/blog/<slug>.md`。Frontmatter 示例：
+在 `src/content/blog/` 下新建一个 `.md` 文件（文件名即网址 slug），写好 frontmatter 后提交推送到 `main`，Actions 会自动构建部署。字段说明、Markdown 语法速查表见 [`/help`](https://dengmuyang.github.io/help) 的作者指南，或直接看 [`markdown-guide.md`](src/content/blog/markdown-guide.md) 这篇可渲染的示例文章。
 
 ```yaml
 ---
 title: 文章标题
 description: 文章摘要
-pubDate: 2026-12-10
-tags: [算法, C++]
-draft: false
+pubDate: 2026-12-14
+tags: [随笔]
 pinned: false
+draft: false
 ---
-
-正文支持标准 Markdown。
 ```
 
-## 6. 安全说明（请认真阅读）
+## 项目结构
 
-- 这是纯静态站点，浏览器中的 `cjoier` 只是管理入口口令，不是安全认证；访问者可以从公开 JS 文件中检查到它。不要将其视为保密密码。
-- GitHub Token 才是实际写权限凭证。请使用 Fine-grained Token，限制到单一仓库和最小权限；不要使用 classic `repo` 全权限 Token。
-- Token 只保存在当前页面的 JavaScript 内存变量中，不写入 localStorage、sessionStorage 或仓库；关闭或刷新页面后需要重新输入。不要在公共电脑使用。
-- 管理页源代码和管理口令对所有访客可见。若需要真正隐藏的管理端和强身份认证，应增加 Cloudflare Worker / OAuth 服务端代理；GitHub Pages 本身不能安全保存服务端密钥。
-- Giscus 评论和回应由 GitHub Discussions 承载。点赞属于 GitHub 账号的表情回应，不提供匿名、独立的站内计数。
-
-## 7. 当前目录结构
-
-```text
+```
 src/
-  components/PostCard.astro
-  content/blog/welcome.md
-  layouts/BaseLayout.astro
-  lib/site.ts
-  pages/index.astro
-  pages/about.astro
-  pages/blog/[...slug].astro
-  pages/admin/index.astro
-  styles/global.css
-public/
-.github/workflows/deploy.yml
-astro.config.mjs
-package.json
+├── components/   # 导航、文章卡片、Mermaid 渲染等组件
+├── content/blog/ # 所有文章（Markdown）
+├── layouts/      # 页面骨架
+├── lib/          # site.ts 站点配置、links.ts 推荐网站数据
+├── pages/        # 首页、关于、帮助、网站推荐、文章详情页
+├── plugins/      # 洛谷 Markdown 扩展语法的 remark/rehype 插件
+└── styles/       # 全局样式（主题变量、毛玻璃、卡片）
 ```
+
+## 鸣谢
+
+- [Fuwari](https://github.com/saicaca/fuwari) —— 本项目的排版灵感来源
+- [Luogu Saver](https://github.com/laikit-dev/luogu-saver) —— 本 README 的排版参考

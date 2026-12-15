@@ -130,6 +130,9 @@ draft: false
       <h2>全站默认主题色</h2>
       <p><code>src/styles/global.css</code> 文件最前面有一行 <code>--hue:180</code>，这是第一次访问、还没自己选过颜色的访客看到的默认主题色（0–360 的色相值）。改这一个数字就行，访客自己选过的颜色保存在他们各自的浏览器里，不会被这个默认值覆盖。</p>
 
+      <h2>添加网站推荐</h2>
+      <p>推荐页（<a href={`${import.meta.env.BASE_URL}links`}>/links</a>）的数据单独放在 <code>src/lib/links.ts</code> 里，不用碰页面代码。往对应分类的 <code>items</code> 数组里加一个 <code>{'{ name, url, description }'}</code> 对象就会多一张卡片；想开新分类，就在最外层数组里加一个新的 <code>{'{ category: "分类名", items: [] }'}</code>。保存后提交推送，和发文章走的是同一套流程。</p>
+
       <h2>改文章 / 删文章 / 撤回发布</h2>
       <ul>
         <li><strong>改内容</strong>：直接编辑对应的 <code>.md</code> 文件，提交推送即可，网址不变。</li>
