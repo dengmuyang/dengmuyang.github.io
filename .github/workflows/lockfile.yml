@@ -1,0 +1,37 @@
+name: Update lockfile
+
+# 手动触发：用 npm 自己生成 package-lock.json 并提交到 main，
+# 这样不用在本地或这个会话里跑 npm install。以后升级/新增依赖后，
+# 在 Actions 里手动运行一次这个工作流，就能重新生成一份对得上的 lockfile。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Generate lockfile
+        run: npm install --package-lock-only
+
+      - name: Commit lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "lockfile 没有变化，跳过提交"
+          else
+            git commit -m "chore: 更新 package-lock.json"
+            git push
+          fi
